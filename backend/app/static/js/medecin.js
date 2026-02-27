@@ -4530,6 +4530,11 @@ function showMedecinChatIAInterface() {
             <div class="medecin-chat-ia-disclaimer">
                 Les réponses sont informatives et ne remplacent pas votre jugement clinique.
             </div>
+            <div class="medecin-chat-ia-disclaimer" style="display:flex; flex-direction:column; gap:8px;">
+                <label for="medecinChatApiKey"><strong>Clé GPT personnelle (optionnel)</strong></label>
+                <input id="medecinChatApiKey" type="password" placeholder="sk-..." autocomplete="off" />
+                <small>Si vide, la configuration serveur est utilisée. La clé est stockée localement dans votre navigateur.</small>
+            </div>
             <div id="medecinChatMessages" class="medecin-chat-ia-messages">
                 <div class="medecin-chat-msg ia">Bonjour Dr. ${escapeHtml(`${currentMedecin.prenom || ''} ${currentMedecin.nom || ''}`.trim())}, comment puis-je vous assister aujourd'hui ?</div>
             </div>
@@ -4542,8 +4547,16 @@ function showMedecinChatIAInterface() {
 
     const form = document.getElementById('medecinChatForm');
     const input = document.getElementById('medecinChatInput');
+    const apiKeyInput = document.getElementById('medecinChatApiKey');
     const messages = document.getElementById('medecinChatMessages');
     const history = [];
+
+    if (apiKeyInput) {
+        apiKeyInput.value = localStorage.getItem('dokira_medecin_chat_api_key') || '';
+        apiKeyInput.addEventListener('change', function() {
+            localStorage.setItem('dokira_medecin_chat_api_key', this.value.trim());
+        });
+    }
 
     const appendMessage = (text, role) => {
         messages.insertAdjacentHTML('beforeend', `<div class="medecin-chat-msg ${role}">${escapeHtml(text)}</div>`);
@@ -4560,10 +4573,11 @@ function showMedecinChatIAInterface() {
         input.value = '';
 
         try {
+            const apiKey = (apiKeyInput?.value || '').trim();
             const response = await fetch('/api/chat-ia/message', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: userText, history })
+                body: JSON.stringify({ message: userText, history, api_key: apiKey })
             });
 
             const data = await response.json();

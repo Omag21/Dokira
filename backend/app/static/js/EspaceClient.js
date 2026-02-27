@@ -2269,6 +2269,23 @@ async function showChatIAInterface() {
                 </div>
             </div>
 
+            <div class="chat-info-box" style="padding-top: 10px; padding-bottom: 10px;">
+                <div class="info-icon">
+                    <i class="fas fa-key"></i>
+                </div>
+                <div class="info-content">
+                    <p><strong>Clé GPT personnelle (optionnel)</strong></p>
+                    <input
+                        id="chatApiKey"
+                        type="password"
+                        class="form-control"
+                        placeholder="sk-..."
+                        autocomplete="off"
+                    >
+                    <small style="opacity: 0.8;">Si vide, Dokira utilise la clé serveur. La clé est gardée localement sur ce navigateur.</small>
+                </div>
+            </div>
+
             <!-- Zone des messages -->
             <div class="chat-ia-messages" id="chatMessages">
                 <div class="message-group ia-message-group">
@@ -2307,6 +2324,14 @@ async function showChatIAInterface() {
     // Initialiser les événements
     const chatForm = document.getElementById('chatForm');
     const chatInput = document.getElementById('chatInput');
+    const chatApiKeyInput = document.getElementById('chatApiKey');
+
+    if (chatApiKeyInput) {
+        chatApiKeyInput.value = localStorage.getItem('dokira_chat_api_key') || '';
+        chatApiKeyInput.addEventListener('change', function() {
+            localStorage.setItem('dokira_chat_api_key', this.value.trim());
+        });
+    }
     
     // Auto-resize textarea
     chatInput.addEventListener('input', function() {
@@ -2342,6 +2367,8 @@ async function sendChatMessage() {
     if (!message) return;
     
     const messagesDiv = document.getElementById('chatMessages');
+    const chatApiKeyInput = document.getElementById('chatApiKey');
+    const apiKey = (chatApiKeyInput?.value || '').trim();
     
     // Ajouter le message de l'utilisateur
     const userMessageHTML = `
@@ -2383,7 +2410,8 @@ async function sendChatMessage() {
             },
             body: JSON.stringify({
                 message: message,
-                history: window.chatIAHistory || []
+                history: window.chatIAHistory || [],
+                api_key: apiKey
             })
         });
         

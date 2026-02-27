@@ -2878,7 +2878,8 @@ async def send_chat_message(
     try:
         identity = get_chat_identity_context(request, db)
         history = message_data.get("history", [])
-        ia_result = get_ia_response(user_message, identity, history)
+        api_key = str(message_data.get("api_key", "")).strip()
+        ia_result = get_ia_response(user_message, identity, history, api_key)
 
         return {
             "success": True,
@@ -3000,8 +3001,8 @@ def _openai_post(url: str, payload: dict, api_key: str) -> dict:
         raise RuntimeError(f"HTTP {err.code}: {detail}") from err
 
 
-def call_llm_openai(system_prompt: str, user_message: str, history: list) -> str:
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+def call_llm_openai(system_prompt: str, user_message: str, history: list, api_key_override: str = "") -> str:
+    api_key = (api_key_override or "").strip() or os.getenv("OPENAI_API_KEY", "").strip()
     model = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip()
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY manquante")
@@ -3073,11 +3074,14 @@ def call_llm_openai(system_prompt: str, user_message: str, history: list) -> str
     raise RuntimeError("Réponse IA vide")
 
 
-def get_ia_response(message: str, identity: dict, history: list) -> dict:
+def get_ia_response(message: str, identity: dict, history: list, api_key_override: str = "") -> dict:
     """Génère une réponse du chat IA avec fallback local."""
     system_prompt = build_chat_system_prompt(identity)
     try:
-        return {"text": call_llm_openai(system_prompt, message, history), "source": "openai"}
+        return {
+            "text": call_llm_openai(system_prompt, message, history, api_key_override),
+            "source": "openai"
+        }
     except (urllib_error.URLError, urllib_error.HTTPError, RuntimeError, ValueError, TimeoutError) as llm_error:
         print(f"Erreur LLM, fallback local: {llm_error}")
         fallback_error = str(llm_error)
@@ -3753,4 +3757,3 @@ async def get_public_partenaires(
         })
     
     return result
-
