@@ -1,6 +1,7 @@
 // connexion.js - Script pour la gestion de l'authentification
 
 document.addEventListener('DOMContentLoaded', function() {
+    const t = (key, fallback) => (window.__ ? window.__(key) : fallback);
     
     // ========== GESTION DES MOTS DE PASSE (VISIBILITÉ) ==========
     
@@ -72,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         errorDiv.className = 'invalid-feedback';
                         passwordConfirm.parentNode.appendChild(errorDiv);
                     }
-                    errorDiv.textContent = 'Les mots de passe ne correspondent pas';
+                    errorDiv.textContent = t('register_password_mismatch', 'Les mots de passe ne correspondent pas');
                     errorDiv.style.display = 'block';
                     
                     // Supprimer l'erreur quand l'utilisateur tape
@@ -98,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     errorDiv.className = 'invalid-feedback';
                     password.parentNode.appendChild(errorDiv);
                 }
-                errorDiv.textContent = 'Le mot de passe doit contenir au moins 8 caractères';
+                errorDiv.textContent = t('register_password_length', 'Le mot de passe doit contenir au moins 8 caractères');
                 errorDiv.style.display = 'block';
                 
                 password.addEventListener('input', function() {
@@ -127,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         errorDiv.className = 'invalid-feedback';
                         email.parentNode.appendChild(errorDiv);
                     }
-                    errorDiv.textContent = 'Veuillez entrer une adresse email valide';
+                    errorDiv.textContent = t('register_invalid_email', 'Veuillez entrer une adresse email valide');
                     errorDiv.style.display = 'block';
                     
                     email.addEventListener('input', function() {
@@ -157,7 +158,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         errorDiv.className = 'invalid-feedback';
                         telephone.parentNode.appendChild(errorDiv);
                     }
-                    errorDiv.textContent = 'Veuillez entrer un numéro de téléphone valide';
+                    errorDiv.textContent = t('register_invalid_phone', 'Veuillez entrer un numéro de téléphone valide');
                     errorDiv.style.display = 'block';
                     
                     telephone.addEventListener('input', function() {
@@ -177,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const submitBtn = inscriptionForm.querySelector('button[type="submit"]');
                 if (submitBtn) {
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Création du compte...';
+                    submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>${t('register_submit_loading', 'Création du compte...')}`;
                 }
             }
         });
@@ -217,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const submitBtn = loginForm.querySelector('button[type="submit"]');
                 if (submitBtn) {
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Connexion...';
+                    submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>${t('login_submit_loading', 'Connexion...')}`;
                 }
             }
         });

@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "Dokira",
+    "title": "Dokira - Espace Médecin"
+  },
+  
+  "sidebar": {
+    "dashboard": "Tableau de bord",
+    "appointments": "Mes Rendez-vous",
+    "patients": "Mes Patients",
+    "medical_records": "Dossiers Médicaux",
+    "messaging": "Messagerie",
+    "video_conferences": "Visioconférences",
+    "history": "Historique",
+    "settings": "Paramètres"
+  },
+  
+  "navbar": {
+    "search_placeholder": "Rechercher un patient, un dossier...",
+    "notifications": "Notifications",
+    "profile": "Profil"
+  },
+  
+  "dashboard": {
+    "welcome": "Bonjour {{doctor_name}} 👋",
+    "today_appointments": "RDV Aujourd'hui",
+    "active_patients": "Patients Actifs",
+    "in_treatment": "En Traitement",
+    "unread_messages": "Messages Non Lus",
+    "patients_today": "Patients à Traiter Aujourd'hui"
+  },
+  
+  "common": {
+    "actions": "Actions",
+    "status": "Statut",
+    "date": "Date",
+    "time": "Heure",
+    "type": "Type",
+    "patient": "Patient",
+    "doctor": "Médecin",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "view": "Voir",
+    "send": "Envoyer",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "confirm": "Confirmer"
+  },
+  
+  "status": {
+    "pending": "En attente",
+    "confirmed": "Confirmé",
+    "cancelled": "Annulé",
+    "completed": "Terminé",
+    "in_progress": "En cours",
+    "treated": "Traité"
+  },
+  
+  "errors": {
+    "required": "Ce champ est requis",
+    "invalid_email": "Email invalide",
+    "network_error": "Erreur réseau",
+    "not_found": "Non trouvé"
+  }
+}

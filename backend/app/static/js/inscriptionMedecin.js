@@ -44,7 +44,7 @@ function togglePasswordVisibility(inputElement, toggleButton) {
 
 // ==================== VALIDATION DU FORMULAIRE ====================
 function initializeFormValidation() {
-    const form = document.getElementById('registrationForm');
+    const form = document.getElementById('inscriptionForm');
     const password = document.getElementById('password');
     const passwordConfirm = document.getElementById('password_confirm');
     const acceptConditions = document.getElementById('acceptConditions');
@@ -141,10 +141,13 @@ function clearConditionsError() {
 
 // ==================== SOUMISSION FORMULAIRE ====================
 function initializeFormSubmit() {
-    const form = document.getElementById('registrationForm');
+    const form = document.getElementById('inscriptionForm');
 
     if (!form) {
         console.warn('⚠️ Formulaire introuvable');
+        return;
+    }
+    if (form.dataset.boundSubmit === '1' || form.dataset.inlineHandler === '1') {
         return;
     }
 
@@ -161,6 +164,7 @@ function initializeFormSubmit() {
     });
 
     console.log('✅ Soumission formulaire initialisée');
+    form.dataset.boundSubmit = '1';
 }
 
 function validateForm() {
@@ -215,6 +219,21 @@ function validateForm() {
         return false;
     }
 
+    const requiredFiles = [
+        { id: 'diplome', label: 'Diplôme' },
+        { id: 'autorisation', label: "Autorisation d'exercer" },
+        { id: 'inscription_ordre_doc', label: "Inscription à l'ordre" },
+        { id: 'carte_pro', label: 'Carte professionnelle' }
+    ];
+    const missingDocs = requiredFiles.filter(f => {
+        const input = document.getElementById(f.id);
+        return !input || !input.files || input.files.length === 0;
+    });
+    if (missingDocs.length) {
+        showError(`Merci d'ajouter les justificatifs suivants : ${missingDocs.map(m => m.label).join(', ')}`);
+        return false;
+    }
+
     return true;
 }
 
@@ -251,7 +270,7 @@ function showSuccess(message) {
 
 // ==================== SOUMISSION AU SERVEUR ====================
 function submitForm() {
-    const form = document.getElementById('registrationForm');
+    const form = document.getElementById('inscriptionForm');
     const submitBtn = document.getElementById('submitBtn');
 
     // Désactiver le bouton
@@ -313,4 +332,4 @@ function submitForm() {
 // ==================== LOGS DEBUG ====================
 console.log('📍 URL actuelle:', window.location.href);
 console.log('🔐 Rôle utilisateur: Médecin');
-console.log('📋 Formulaire action:', document.getElementById('registrationForm')?.action || 'Introuvable');
+console.log('📋 Formulaire action:', document.getElementById('inscriptionForm')?.action || 'Introuvable');

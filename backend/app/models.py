@@ -91,7 +91,7 @@ class Patient(Base):
     
     # Informations médicales
     numero_securite_sociale = Column(String(15), unique=True, nullable=True, index=True)
-    groupe_sanguin = Column(Enum(GroupeSanguin), nullable=True)
+    groupe_sanguin = Column(String(20), nullable=True)  # Ex: 'A+', 'A-', 'B+', etc.
     allergies = Column(Text, nullable=True)  # Liste des allergies séparées par des virgules
     antecedents_medicaux = Column(Text, nullable=True)
     antecedents_familiaux = Column(Text, nullable=True)
@@ -270,6 +270,10 @@ class Medecin(Base):
     code_postal = Column(String(10), nullable=True)
     prix_consultation = Column(Float, nullable=True)  
     annees_experience = Column(Integer, default=0, nullable=False)
+    diplome_url = Column(String(500), nullable=True)
+    autorisation_url = Column(String(500), nullable=True)
+    inscription_ordre_url = Column(String(500), nullable=True)
+    carte_pro_url = Column(String(500), nullable=True)
     featured = Column(Boolean, default=False)  # Afficher en vedette sur la page d'accueil
     date_approbation = Column(DateTime, nullable=True)
     approuve_par = Column(Integer, ForeignKey("admins.id"), nullable=True)
@@ -307,7 +311,7 @@ class DossierMedical(Base):
     medecin_id = Column(Integer, ForeignKey("medecins.id"), nullable=False)
     patient_id = Column(Integer, ForeignKey("patients.id"), nullable=False)
     
-    groupe_sanguin = Column(Enum(GroupeSanguin), nullable=True)
+    groupe_sanguin = Column(String(20), nullable=True)  # Ex: 'A+', 'A-', 'B+', etc.
     allergies = Column(Text, nullable=True)
     antecedents_medicaux = Column(Text, nullable=True)
     antecedents_familiaux = Column(Text, nullable=True)
@@ -565,6 +569,10 @@ class Admin(Base):
     code_postal = Column(String(10), nullable=True)
     langues = Column(String(255), nullable=True)
     biographie = Column(Text, nullable=True)
+    diplome_url = Column(String(500), nullable=True)
+    autorisation_url = Column(String(500), nullable=True)
+    inscription_ordre_url = Column(String(500), nullable=True)
+    carte_pro_url = Column(String(500), nullable=True)
     
     # Photo de profil
     photo_profil_url = Column(String(500), nullable=True)
@@ -708,6 +716,8 @@ class Partenaire(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     nom = Column(String(200), nullable=False, index=True)
     type_partenaire = Column(String(50), nullable=False)  # pharmacie, laboratoire, clinique, etc.
+    adresse = Column(String(500), nullable=True)
+    specialisation = Column(String(200), nullable=True)
     logo_url = Column(String(500), nullable=True)
     
     # Métadonnées
@@ -719,3 +729,73 @@ class Partenaire(Base):
     
     def __repr__(self):
         return f"<Partenaire(id={self.id}, nom={self.nom}, type={self.type_partenaire})>"
+
+
+class Abonne(Base):
+    """Modèle pour les abonnés à la newsletter"""
+    __tablename__ = "abonnes"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    nom = Column(String(100), nullable=False)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    recoit_newsletter = Column(Boolean, default=True)
+    recoit_annonces = Column(Boolean, default=True)
+    est_actif = Column(Boolean, default=True)
+    date_creation = Column(DateTime, default=datetime.utcnow)
+    date_modification = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class Temoignage(Base):
+    """Modèle pour les témoignages et commentaires utilisateurs"""
+    __tablename__ = "temoignages"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    nom = Column(String(100), nullable=False)
+    role = Column(String(100), default="Patient")
+    contenu = Column(Text, nullable=False)
+    note = Column(Integer, default=5)
+    est_approuve = Column(Boolean, default=True)  # Directement approuvé comme demandé
+    pertinence = Column(Integer, default=0)
+    date_creation = Column(DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f"<Temoignage(id={self.id}, nom={self.nom}, note={self.note})>"
+
+
+# ============= MODÈLES D'ARCHIVAGE (SUPPRESSION DE COMPTE) =============
+
+class ArchivePatient(Base):
+    """Archive des données patient après suppression de compte (5 mois)"""
+    __tablename__ = "archives_patients"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    patient_id = Column(Integer, index=True)
+    email = Column(String(255), index=True)
+    nom_complet = Column(String(255))
+    donnees_json = Column(Text)  # Contient toutes les infos personnelles et médicales sérialisées
+    date_suppression = Column(DateTime, default=datetime.utcnow)
+    expire_le = Column(DateTime, default=lambda: datetime.utcnow() + timedelta(days=150)) # ~5 mois
+
+class ArchiveMedecin(Base):
+    """Archive des données médecin après suppression de compte (5 mois)"""
+    __tablename__ = "archives_medecins"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    medecin_id = Column(Integer, index=True)
+    email = Column(String(255), index=True)
+    nom_complet = Column(String(255))
+    donnees_json = Column(Text)
+    date_suppression = Column(DateTime, default=datetime.utcnow)
+    expire_le = Column(DateTime, default=lambda: datetime.utcnow() + timedelta(days=150))
+
+class ArchiveAdmin(Base):
+    """Archive des données administrateur après suppression de compte (5 mois)"""
+    __tablename__ = "archives_admins"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    admin_id = Column(Integer, index=True)
+    email = Column(String(255), index=True)
+    nom_complet = Column(String(255))
+    donnees_json = Column(Text)
+    date_suppression = Column(DateTime, default=datetime.utcnow)
+    expire_le = Column(DateTime, default=lambda: datetime.utcnow() + timedelta(days=150))
